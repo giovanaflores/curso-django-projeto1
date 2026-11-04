@@ -1,5 +1,6 @@
 from django.urls import reverse, resolve
 from recipes import views
+from unittest.mock import patch
 
 from .test_recipe_base import RecipeTestBase 
 
@@ -43,3 +44,19 @@ class RecipeHomeViewTest(RecipeTestBase):
             '<h1>No recipes found here</h1>',
             response.content.decode('utf-8')
         )
+    
+    # verifica se a página inicial está paginando os resultados corretamente. Utiliza o @patch para forçar a quantidade de itens por página a ser menor
+    @patch('recipes.views.PER_PAGE', new=3)
+    def test_recipe_home_is_paginated(self):
+        for i in range(8):
+            kwargs = {'slug': f'r{i}', 'author_data':{'username': f'u{i}'}}
+            self.make_recipe(**kwargs)
+        
+        response = self.client.get(reverse('recipes:home'))
+        recipes = response.context['recipes']
+        paginator = recipes.paginator
+
+        self.assertEqual(paginator.num_pages, 2)
+        self.assertEqual(len(paginator.get_page(1)), 3)
+        self.assertEqual(len(paginator.get_page(2)), 3)
+        self.assertEqual(len(paginator.get_page(3)), 2)
