@@ -1,5 +1,6 @@
 from unittest import TestCase
-from utils.pagination import make_pagination_range 
+from django.test import RequestFactory
+from utils.pagination import make_pagination_range, make_pagination
     
 
 class PaginationTest(TestCase):
@@ -86,3 +87,13 @@ class PaginationTest(TestCase):
             current_page=21,
         )['pagination']
         self.assertEqual([17, 18, 19, 20], pagination)
+
+    def test_make_pagination_with_invalid_page_defaults_to_first_page(self):
+        factory = RequestFactory()
+        request = factory.get('/url/?page=abc') # 'abc' é apenas para causar o erro no value error no int()
+
+        queryset = list(range(1,21))
+        
+        page_obj, _ = make_pagination(request, queryset, per_page=4)
+
+        self.assertEqual(page_obj.number, 1)
