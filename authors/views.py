@@ -25,5 +25,4 @@ def register_create(request):
         
         del(request.session['register_form_data'])
         
-
     return redirect('authors:register')
