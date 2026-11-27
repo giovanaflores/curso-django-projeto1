@@ -22,8 +22,7 @@ def strong_password(password):
             'at least 8 characters.'
         ),
             code='Invalid'
-        )
-                
+        )  
 
 class RegisterForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
@@ -45,7 +44,6 @@ class RegisterForm(forms.ModelForm):
             'required': 'This field must not be empty',
             'min_length': 'Username must have at least 4 characters',
             'max_length': 'Username must have less than 150 characters',
-            
         },
         min_length=4, max_length=150,
     )
@@ -61,7 +59,6 @@ class RegisterForm(forms.ModelForm):
         error_messages={'required': 'E-mail is required'},
         label='E-mail',
         help_text= 'The e-mail must be valid',
-        
     )
     password = forms.CharField(
         widget=forms.PasswordInput(),
@@ -95,7 +92,7 @@ class RegisterForm(forms.ModelForm):
     def clean(self): # clean para validar todo o formulario, e nao campo por campo
         cleaned_data = super().clean()
         password = cleaned_data.get('password')
-        password2 = cleaned_data.get('password')
+        password2 = cleaned_data.get('password2')
         
         if password != password2:
             raise ValidationError({
