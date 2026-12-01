@@ -3,7 +3,8 @@ from django.test import TestCase as DjangoTestCase
 from authors.forms import RegisterForm
 from parameterized import parameterized
 from django.urls import reverse
-
+from django.contrib.auth.models import User
+from django.contrib.messages import get_messages
 
 class AuthorRegisterFormUnitest(TestCase):
     #placeholder
@@ -35,9 +36,9 @@ class AuthorRegisterFormUnitest(TestCase):
         )),
     ])
     def test_fields_help_text(self, field, needed):
-            form = RegisterForm()
-            current = form[field].field.help_text
-            self.assertEqual(current, needed)
+        form = RegisterForm()
+        current = form[field].field.help_text
+        self.assertEqual(current, needed)
     
     # label
     @parameterized.expand([
@@ -128,3 +129,33 @@ class AuthorRegisterFormIntegrationTest(DjangoTestCase):
         response = self.client.post(url, data=self.form_data, follow=True)
                 
         self.assertNotIn(msg, response.content.decode('utf-8'))
+        
+    def test_register_create_view_gets_get_access(self):
+        url = reverse('authors:create')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 404)
+        
+    def test_register_view_loads_status_code_200_ok(self):
+        url = reverse('authors:register')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'authors/pages/register_view.html')
+
+    def test_register_view_session_data_fills_the_form(self):
+        session = self.client.session
+        session['register_form_data'] = {'username': 'testusername'}
+        session.save()
+        
+        url = reverse('authors:register')
+        response = self.client.get(url)
+        self.assertTemplateUsed(response, 'authors/pages/register_view.html')
+        
+    def test_register_create_success(self):
+        data = self.form_data.copy()
+        data['password2'] = data['password']
+        url = reverse('authors:create')
+        response = self.client.post(url, data=data, follow=True)
+        self.assertContains(response, 'Your user is created, please log in.')
+        self.assertTrue(User.objects.filter(username='user').exists())
+        
+        
