@@ -1,6 +1,7 @@
 from django.http import response
 from django.test import TestCase
-from django.urls import reverse
+from django.urls import reverse, resolve
+from recipes import views
 
 
 class RecipeURLsTest(TestCase):
@@ -20,3 +21,12 @@ class RecipeURLsTest(TestCase):
         url = reverse('recipes:search')
         self.assertEqual(url, '/recipes/search/')
         
+    def test_search_term_view_url_validation(self):
+        view = resolve(reverse('recipes:search'))
+        self.assertIs(view.func, views.search)
+        
+    def test_view_empty_search_term_and_correct_status_code_404(self):
+        url = reverse('recipes:search')
+        response = self.client.get(url, data={'q': ''})
+        self.assertEqual(response.status_code, 404)
+    
