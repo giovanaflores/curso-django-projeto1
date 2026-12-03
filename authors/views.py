@@ -20,7 +20,9 @@ def register_create(request):
     form = RegisterForm(POST)
     
     if form.is_valid():
-        form.save()
+        user = form.save(commit=False) # foi salva na variavel mas n foi salva na base de dados
+        user.set_password(user.password)
+        user.save() # agora sim foi salvo na base de dados
         messages.success(request, 'Your user is created, please log in.')
         
         del(request.session['register_form_data'])

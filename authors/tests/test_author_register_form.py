@@ -53,7 +53,6 @@ class AuthorRegisterFormUnitest(TestCase):
             form = RegisterForm()
             current = form[field].field.label
             self.assertEqual(current, needed)
-
 class AuthorRegisterFormIntegrationTest(DjangoTestCase):
     def setUp(self, *args, **kwargs):
         self.form_data = {
@@ -62,6 +61,7 @@ class AuthorRegisterFormIntegrationTest(DjangoTestCase):
             'last_name': 'last',
             'email': 'email@anyemail.com',
             'password': 'Str0ngP@ssword1',
+            'password2': 'Str0ngP@ssword1',
         }
         return super().setUp(*args, **kwargs)
     
@@ -151,11 +151,25 @@ class AuthorRegisterFormIntegrationTest(DjangoTestCase):
         self.assertTemplateUsed(response, 'authors/pages/register_view.html')
         
     def test_register_create_success(self):
-        data = self.form_data.copy()
-        data['password2'] = data['password']
         url = reverse('authors:create')
-        response = self.client.post(url, data=data, follow=True)
+        response = self.client.post(url, data=self.form_data, follow=True)
         self.assertContains(response, 'Your user is created, please log in.')
         self.assertTrue(User.objects.filter(username='user').exists())
+        
+    def test_email_field_must_be_unique(self):
+        url = reverse('authors:create')
+        self.form_data['email'] = 'email@email.com'
+        # primeiro cadastro
+        self.client.post(url, data=self.form_data, follow=True)
+        
+        #segundo cadastro
+        form_data2 = self.form_data.copy()
+        form_data2['username'] = 'user2'
+        response = self.client.post(url, data=form_data2, follow=True)
+        
+        msg = 'User e-mail is already in use'
+        self.assertIn(msg, response.context['form'].errors.get('email'))
+        self.assertIn(msg, response.content.decode('utf-8'))
+        
         
         

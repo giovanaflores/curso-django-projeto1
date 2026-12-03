@@ -88,6 +88,19 @@ class RegisterForm(forms.ModelForm):
             'email',
             'password',
         ]
+    
+    # email do usuario precisa ser unico na base de dados
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '')
+        exists = User.objects.filter(email=email).exists()
+        
+        if exists:
+            raise ValidationError(
+                'User e-mail is already in use'
+                , code='invalid',
+            )
+        
+        return email
         
     def clean(self): # clean para validar todo o formulario, e nao campo por campo
         cleaned_data = super().clean()
